@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { MapPin, Sparkles, Plus, Leaf, Copy, Check, User as UserIcon } from "lucide-react";
+import { MapPin, Sprout, Plus, Leaf, Copy, Check, User as UserIcon } from "lucide-react";
 import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 import EnvironmentalPanel from "@/components/dashboard/EnvironmentalPanel";
@@ -34,47 +34,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     const hr = new Date().getHours();
-    let pool: string[] = [];
-
-    if (hr >= 5 && hr < 12) {
-      pool = [
-        "Good morning",
-        "Rise and photosynthesize",
-        "Sun's up, saplings out",
-        "Morning sunshine & fresh oxygen",
-        "Breathe deep, it's a brand new day",
-        "Ready to nurture your urban forest?"
-      ];
-    } else if (hr >= 12 && hr < 17) {
-      pool = [
-        "Good afternoon",
-        "Peak solar power hours",
-        "High noon in the canopy",
-        "Soaking up that afternoon light",
-        "Keep growing & thriving",
-        "Welcome back to your green sanctuary"
-      ];
-    } else if (hr >= 17 && hr < 22) {
-      pool = [
-        "Good evening",
-        "Golden hour in the garden",
-        "Unwind under the green canopy",
-        "Twilight transpiration in progress",
-        "Great progress on your eco goals today",
-        "Checking in on your urban sanctuary"
-      ];
-    } else {
-      pool = [
-        "Starlight & midnight oxygen",
-        "Even micro-forests rest at night",
-        "Late night eco guardian online",
-        "Quiet hours in the canopy",
-        "Nurturing the green revolution"
-      ];
-    }
-
-    const randomGreeting = pool[Math.floor(Math.random() * pool.length)];
-    setGreeting(randomGreeting);
+    setGreeting(hr >= 5 && hr < 12 ? "Good morning" : hr >= 12 && hr < 17 ? "Good afternoon" : "Good evening");
   }, []);
 
   const fetchDashboard = (lat?: number, lng?: number) => {
@@ -121,10 +81,16 @@ export default function Dashboard() {
         if (!tsRes.ok) return;
         const feed = await tsRes.json();
         if (feed && (feed.field1 !== undefined || feed.field2 !== undefined)) {
-          const aqi = parseFloat(feed.field1) || 35;
-          const co_ppm = parseFloat(feed.field2) || 0.65;
-          const methane_ppm = parseFloat(feed.field3) || 16.32;
-          const lpg_ppm = parseFloat(feed.field4) || 0.70;
+          const num = (v: unknown) => {
+            const n = parseFloat(String(v));
+            return Number.isFinite(n) ? n : undefined;
+          };
+          const aqi = num(feed.field1);
+          // Without a real AQI reading there is nothing trustworthy to show.
+          if (aqi === undefined) return;
+          const co_ppm = num(feed.field2);
+          const methane_ppm = num(feed.field3);
+          const lpg_ppm = num(feed.field4);
           const buzzer_active = String(feed.field5) === "1" || aqi > 140;
 
           const hwData = {
@@ -296,14 +262,11 @@ export default function Dashboard() {
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-canopy tracking-tight">
               {greeting}, {displayName}
             </h1>
-            <span className="bg-fern/10 text-fern text-xs font-semibold px-2.5 py-0.5 rounded-full border border-fern/20 flex items-center gap-1">
-              <Leaf size={11} /> Eco Guardian
-            </span>
             {user && (
               <button
                 onClick={copyUserId}
                 className="bg-parchment/60 hover:bg-parchment border border-sage/30 text-canopy/80 text-xs font-mono px-2.5 py-0.5 rounded-full flex items-center gap-1.5 transition-colors"
-                title="Click to copy your User ID for organizations"
+                title="Copy your ID to share with an organization"
               >
                 <UserIcon size={11} className="text-fern" />
                 <span>ID: {user.email || user.id?.substring(0, 8)}</span>
@@ -315,7 +278,7 @@ export default function Dashboard() {
           <p className="text-canopy/60 text-xs sm:text-sm flex items-center gap-2 font-medium">
             <span className="flex items-center gap-1 text-fern">
               <MapPin size={14} />
-              {displayLat !== 0 ? `${displayLat.toFixed(4)}°N, ${displayLng.toFixed(4)}°E` : "Detecting Location..."}
+              {displayLat !== 0 ? `${Math.abs(displayLat).toFixed(4)}°${displayLat >= 0 ? "N" : "S"}, ${Math.abs(displayLng).toFixed(4)}°${displayLng >= 0 ? "E" : "W"}` : "Location not set"}
             </span>
             <button
               onClick={() => {
@@ -327,7 +290,7 @@ export default function Dashboard() {
               }}
               className="text-[11px] text-fern hover:underline font-semibold"
             >
-              Sync GPS
+              Use my location
             </button>
           </p>
         </div>
@@ -340,21 +303,10 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-[10px] uppercase font-semibold text-canopy/50 tracking-wider">Registered Plants</p>
-              <p className="font-display text-sm font-bold text-canopy">{data?.plants?.data?.length ?? 0} Assets</p>
+              <p className="font-display text-sm font-bold text-canopy">{data?.plants?.data?.length ?? 0} {(data?.plants?.data?.length ?? 0) === 1 ? "plant" : "plants"}</p>
             </div>
           </div>
 
-          <div className="bg-sage/10 border border-sage/30 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
-              <Sparkles size={16} />
-            </div>
-            <div>
-              <p className="text-[10px] uppercase font-semibold text-canopy/50 tracking-wider">Est. Annual CO₂</p>
-              <p className="font-display text-sm font-bold text-canopy">
-                ~{((data?.plants?.data?.length ?? 0) * 12.5).toFixed(0)} kg/yr
-              </p>
-            </div>
-          </div>
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-2">
@@ -363,8 +315,8 @@ export default function Dashboard() {
               onClick={() => router.push("/recommendations")}
               className="flex items-center gap-2 bg-sage/20 border border-sage/40 hover:border-fern/50 text-canopy hover:text-fern px-4 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-sm"
             >
-              <Sparkles size={14} />
-              AI Matcher
+              <Sprout size={14} />
+              Plant Recommendations
             </motion.button>
             
             <motion.button

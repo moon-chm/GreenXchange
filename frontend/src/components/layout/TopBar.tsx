@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X, LayoutDashboard, Leaf, Sparkles, Coins, Users, Newspaper, LogOut } from "lucide-react";
+import { Menu, X, LayoutDashboard, Leaf, Lightbulb, ClipboardCheck, Coins, Users, Newspaper, LogOut } from "lucide-react";
 import LeafIcon from "@/components/icons/LeafIcon";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/",                icon: LayoutDashboard, label: "Dashboard" },
   { href: "/plants",          icon: Leaf,            label: "My Plants" },
-  { href: "/recommendations", icon: Sparkles,        label: "Recommendations" },
+  { href: "/recommendations", icon: Lightbulb,       label: "Recommendations" },
   { href: "/rewards",         icon: Coins,           label: "Rewards" },
   { href: "/drives",          icon: Users,           label: "Community" },
   { href: "/news",            icon: Newspaper,       label: "News Feed" },
@@ -56,7 +56,7 @@ export default function TopBar() {
               </div>
 
               <nav className="flex-1 py-4 px-3 space-y-0.5">
-                {[...navItems, ...(user?.role === "ADMIN" ? [{ href: "/reviews", icon: Leaf, label: "Plant Reviews" }] : [])].map(({ href, icon: Icon, label }) => {
+                {[...navItems, ...(user?.role === "ADMIN" ? [{ href: "/reviews", icon: ClipboardCheck, label: "Plant Reviews" }] : [])].map(({ href, icon: Icon, label }) => {
                   const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
                   return (
                     <Link key={href} href={href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>

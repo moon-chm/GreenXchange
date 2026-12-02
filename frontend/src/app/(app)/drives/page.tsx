@@ -185,7 +185,7 @@ function DriveCard({ drive, joined, onJoin, joining, shouldAnimate }: DriveCardP
 interface CreateDriveFormProps {
   onCreated: () => void;
   shouldAnimate: boolean;
-  userLoc: { lat: number; lng: number };
+  userLoc: { lat: number | null; lng: number | null };
 }
 
 function CreateDrivePanel({ onCreated, shouldAnimate, userLoc }: CreateDriveFormProps) {
@@ -203,7 +203,7 @@ function CreateDrivePanel({ onCreated, shouldAnimate, userLoc }: CreateDriveForm
   });
 
   useEffect(() => {
-    if (userLoc.lat && userLoc.lng) {
+    if (userLoc.lat !== null && userLoc.lng !== null) {
       setForm((prev) => ({
         ...prev,
         lat: prev.lat || userLoc.lat.toFixed(6),
@@ -438,9 +438,9 @@ export default function CommunityDrivesPage() {
   const [drives, setDrives] = useState<Drive[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [userLoc, setUserLoc] = useState<{ lat: number; lng: number }>({
-    lat: 0,
-    lng: 0,
+  const [userLoc, setUserLoc] = useState<{ lat: number | null; lng: number | null }>({
+    lat: null,
+    lng: null,
   });
   const [distanceKm, setDistanceKm] = useState(50);
   const [sort, setSort] = useState<SortOption>("nearest");
@@ -450,7 +450,7 @@ export default function CommunityDrivesPage() {
   // ── Geolocation ─────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!navigator.geolocation) {
-      setUserLoc({ lat: 51.5072, lng: -0.1276 });
+      setUserLoc({ lat: null, lng: null });
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -458,7 +458,7 @@ export default function CommunityDrivesPage() {
         setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
       },
       () => {
-        setUserLoc({ lat: 51.5072, lng: -0.1276 });
+        setUserLoc({ lat: null, lng: null });
       },
       { timeout: 5000 }
     );
@@ -466,6 +466,11 @@ export default function CommunityDrivesPage() {
 
   // ── Fetch nearby drives ──────────────────────────────────────────────────────
   const fetchDrives = useCallback(async () => {
+    if (userLoc.lat === null || userLoc.lng === null) {
+      setLoading(false);
+      setFetchError("Allow location access to find nearby drives.");
+      return;
+    }
     setLoading(true);
     setFetchError(null);
     try {

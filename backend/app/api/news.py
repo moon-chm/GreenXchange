@@ -55,29 +55,28 @@ async def get_news_feed(
     lat: Optional[float] = Query(None),
     lng: Optional[float] = Query(None),
     category: Optional[NewsCategory] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=50),
     db: AsyncSession = Depends(get_db)
 ):
-    # Default fallback if location not supplied yet
-    actual_lat = lat if lat is not None else 0.0
-    actual_lng = lng if lng is not None else 0.0
-
-    # User's location geography
-    user_location = f"SRID=4326;POINT({actual_lng} {actual_lat})"
-    location_geog = func.ST_GeographyFromText(user_location)
+    has_location = lat is not None and lng is not None
+    if (lat is None) != (lng is None):
+        raise HTTPException(status_code=422, detail="lat and lng must be supplied together")
+    location_geog = func.ST_GeographyFromText(f"SRID=4326;POINT({lng} {lat})") if has_location else None
     
     # Extract geography of the news item if it exists
     item_geog = func.cast(NewsFeedItem.location_scope, Geography(geometry_type='POINT', srid=4326))
     
     # Calculate distance (in meters). Default to large distance if global (no location_scope)
-    distance = func.coalesce(func.ST_Distance(item_geog, location_geog), 10000000.0)
+    distance = func.coalesce(func.ST_Distance(item_geog, location_geog), 10000000.0) if has_location else 10000000.0
     
     # Geographic weight: max_distance = 1,000,000 meters (1000 km). 
     # Closer = higher score. Global = 0.5 flat score.
     # Note: distance / 1000000 can be > 1 if further than 1000km, so we use greatest to cap at 0
     max_dist = 1000000.0
     geo_weight = case(
-        (NewsFeedItem.location_scope.is_(None), 0.5), # Global baseline
-        else_=func.greatest(0, (max_dist - distance) / max_dist)
+        (NewsFeedItem.location_scope.is_(None), 0.5),
+        else_=func.greatest(0, (max_dist - distance) / max_dist) if has_location else 0.0
     )
     
     # Recency weight: 1 / (days_since_published + 1)
@@ -92,8 +91,8 @@ async def get_news_feed(
     query = select(
         NewsFeedItem,
         dynamic_score.label('dynamic_score'),
-        NewsFeedItem.location_scope.isnot(None).label('is_local')
-    ).order_by(dynamic_score.desc()).limit(50)
+        (NewsFeedItem.location_scope.isnot(None) & (True if has_location else False)).label('is_local')
+    ).order_by(dynamic_score.desc()).offset((page - 1) * page_size).limit(page_size)
     
     if category:
         query = query.filter(NewsFeedItem.category == category)

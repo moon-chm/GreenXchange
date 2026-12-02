@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  LayoutDashboard, Leaf, Sparkles, Coins, Users, Newspaper, LogOut, ChevronRight, Building2
+  LayoutDashboard, Leaf, Lightbulb, ClipboardCheck, Coins, Users, Newspaper, LogOut, ChevronRight, Building2
 } from "lucide-react";
 import GxcLogo from "@/components/icons/GxcLogo";
 import { useAuth } from "@/context/AuthContext";
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/",                icon: LayoutDashboard, label: "Dashboard" },
   { href: "/plants",          icon: Leaf,            label: "My Plants" },
-  { href: "/recommendations", icon: Sparkles,        label: "Recommendations" },
+  { href: "/recommendations", icon: Lightbulb,       label: "Recommendations" },
   { href: "/rewards",         icon: Coins,           label: "Rewards" },
   { href: "/drives",          icon: Users,           label: "Community" },
   { href: "/news",            icon: Newspaper,       label: "News Feed" },
@@ -31,7 +31,7 @@ export default function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 py-4 px-3 space-y-0.5">
-        {[...navItems, ...(user?.role === "ADMIN" ? [{ href: "/reviews", icon: Leaf, label: "Plant Reviews" }] : [])].map(({ href, icon: Icon, label }) => {
+        {[...navItems, ...(user?.role === "ADMIN" ? [{ href: "/reviews", icon: ClipboardCheck, label: "Plant Reviews" }] : [])].map(({ href, icon: Icon, label }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <Link key={href} href={href}>

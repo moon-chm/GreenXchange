@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Building2, Lock, ShieldAlert, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Building2, Lock, ShieldAlert, ArrowRight } from "lucide-react";
 import api from "@/lib/axios";
 import GxcLogo from "@/components/icons/GxcLogo";
 
@@ -64,8 +64,6 @@ export default function OrgLoginPage() {
   return (
     <div className="min-h-screen bg-parchment/40 text-canopy flex flex-col justify-between px-4 py-6 sm:px-6 md:px-10 font-sans relative overflow-x-hidden">
       {/* Background Decorator Circles */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-fern/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-sage/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Header Bar */}
       <header className="flex items-center justify-between z-10 max-w-6xl w-full mx-auto border-b border-sage/30 pb-4">
@@ -77,7 +75,7 @@ export default function OrgLoginPage() {
         </div>
         <div className="flex items-center gap-2 text-xs text-canopy/50">
           <Building2 size={14} />
-          <span>Government Allocated Partner Ecosystem</span>
+          <span>Authorized partners only</span>
         </div>
       </header>
 
@@ -97,17 +95,17 @@ export default function OrgLoginPage() {
               Organization Login
             </h2>
             <p className="text-xs text-canopy/60">
-              Sign in with your government-allocated organization credentials
+              Sign in with the credentials issued to your organization
             </p>
           </div>
 
           {/* Official Notice */}
           <div className="p-3.5 rounded-2xl bg-parchment/60 border border-sage/30 text-xs text-canopy space-y-1 font-sans">
             <div className="font-bold flex items-center gap-1.5 text-fern">
-              <ShieldAlert size={14} /> Public Registration Disabled
+              <ShieldAlert size={14} /> Invitation only
             </div>
             <p className="text-[11px] text-canopy/70 leading-relaxed">
-              Registration is disabled for organizations. Access is restricted to government-authorized eco-partner nurseries.
+              Organizations cannot sign up here. Access is limited to approved partners.
             </p>
           </div>
 
@@ -153,7 +151,7 @@ export default function OrgLoginPage() {
               disabled={loading}
               className="w-full py-3.5 bg-fern hover:bg-fern/90 text-parchment font-bold rounded-xl shadow-md transition-colors flex items-center justify-center gap-2 group text-sm"
             >
-              {loading ? "Authenticating Authority..." : "Access Organization Portal"}
+              {loading ? "Signing in..." : "Sign in"}
               <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
             </button>
           </form>
@@ -162,10 +160,8 @@ export default function OrgLoginPage() {
 
       {/* Footer */}
       <footer className="text-center text-xs text-canopy/60 z-10 max-w-6xl w-full mx-auto border-t border-sage/30 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p>© 2026 GreenXchange Government Ecosystem. All Rights Reserved.</p>
+        <p>© 2026 GreenXchange</p>
         <div className="flex items-center gap-4 text-[11px]">
-          <span className="flex items-center gap-1 text-canopy/70"><CheckCircle2 size={12} className="text-fern" /> Municipal Audit Protocol</span>
-          <span className="flex items-center gap-1 text-canopy/70"><CheckCircle2 size={12} className="text-fern" /> Encrypted Payment Channel</span>
         </div>
       </footer>
     </div>

@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Leaf, Sparkles, Users, Newspaper, Coins } from "lucide-react";
+import { LayoutDashboard, Leaf, Lightbulb, Users, Newspaper, Coins } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
   { href: "/",                icon: LayoutDashboard, label: "Home" },
   { href: "/plants",          icon: Leaf,            label: "Plants" },
-  { href: "/recommendations", icon: Sparkles,        label: "Tips" },
+  { href: "/recommendations", icon: Lightbulb,       label: "Tips" },
   { href: "/rewards",         icon: Coins,           label: "Rewards" },
   { href: "/drives",          icon: Users,           label: "Drives" },
   { href: "/news",            icon: Newspaper,       label: "News" },

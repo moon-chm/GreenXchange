@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Plus, Grid, Map as MapIcon, Sparkles, Camera, X, ArrowRight, TreePine } from "lucide-react";
+import { Plus, Grid, Map as MapIcon, Sprout, Camera, X, ArrowRight, TreePine } from "lucide-react";
 import dynamic from "next/dynamic";
 import api from "@/lib/axios";
 import PlantCard from "@/components/plants/PlantCard";
@@ -145,9 +145,10 @@ export default function PlantsPage() {
           <motion.button
             whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={() => handleOpenCareAI()}
-            className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500/20 to-fern/20 border border-fern/40 text-canopy hover:border-fern px-4 py-3 rounded-xl text-sm font-bold transition-all shadow-sm"
+            className="flex items-center justify-center gap-2 bg-white border border-sage/50 text-canopy hover:border-fern px-4 py-3 rounded-xl text-sm font-semibold transition-all shadow-sm"
           >
-            🌱 Plant Care AI
+            <Sprout size={16} />
+            Plant Care Assistant
           </motion.button>
 
           <motion.button
@@ -159,41 +160,6 @@ export default function PlantsPage() {
             Register Plant
           </motion.button>
         </div>
-      </motion.div>
-
-      {/* Sprout Nursery Care AI Banner */}
-      <motion.div
-        variants={fadeUp}
-        initial={shouldReduce ? "visible" : "hidden"}
-        animate="visible"
-        className="rounded-3xl border border-amber-400/40 bg-gradient-to-r from-amber-500/10 via-parchment to-fern/10 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-      >
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fern to-forest text-parchment flex items-center justify-center text-2xl shadow-md shrink-0">
-            🌱
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-lg font-bold text-canopy">
-                Ask Sprout: Plant Nursery Caretaker AI
-              </h2>
-              <span className="bg-amber-400/20 text-amber-900 border border-amber-500/30 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full">
-                Multi-lingual Guide
-              </span>
-            </div>
-            <p className="text-xs text-canopy/70 font-sans mt-0.5">
-              Get simple, expert guidance on water quantity (ml/cups), sunlight, fertilizer & secret nursery caretaker tips in your preferred language!
-            </p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => handleOpenCareAI()}
-          className="px-5 py-2.5 bg-fern hover:bg-forest text-parchment font-bold text-xs rounded-xl transition-all shadow-md flex items-center gap-2 shrink-0"
-        >
-          <Sparkles size={14} />
-          Get Nursery Care Guidance
-        </button>
       </motion.div>
 
       {/* Filter and Sort Toolbar */}

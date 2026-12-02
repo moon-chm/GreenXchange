@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
-import SmoothScrolling from "@/components/shared/SmoothScrolling";
 import StartupIntro from "@/components/shared/StartupIntro";
 
 const inter = Inter({
@@ -29,11 +28,11 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "GreenXchange — Environmental Intelligence Platform",
+    default: "GreenXchange — Plant, Track, Care",
     template: "%s | GreenXchange",
   },
   description:
-    "Track your plants, earn GXC rewards, and contribute to urban greening with AI-powered environmental intelligence.",
+    "Choose plants for your space, track their growth, and earn GXC rewards for reviewed evidence.",
   keywords: [
     "GreenXchange",
     "urban greening",
@@ -54,9 +53,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://greenxchange-frontend-dtf0.onrender.com",
     siteName: "GreenXchange",
-    title: "GreenXchange — Environmental Intelligence Platform",
+    title: "GreenXchange — Plant, Track, Care",
     description:
-      "Track your plants, earn GXC rewards, and contribute to urban greening with AI-powered insights.",
+      "Choose plants for your space, track their growth, and earn GXC rewards for reviewed evidence.",
     images: [
       {
         url: "/logo.jpg",
@@ -68,7 +67,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary",
-    title: "GreenXchange — Environmental Intelligence Platform",
+    title: "GreenXchange — Plant, Track, Care",
     description: "Track plants, earn eco-rewards, and drive urban sustainability.",
     images: ["/logo.jpg"],
   },
@@ -95,7 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-parchment text-canopy antialiased">
         <AuthProvider>
           <StartupIntro>
-            <SmoothScrolling>{children}</SmoothScrolling>
+            {children}
           </StartupIntro>
         </AuthProvider>
       </body>

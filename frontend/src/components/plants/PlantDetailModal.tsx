@@ -428,11 +428,6 @@ export default function PlantDetailModal({ isOpen, onClose, plant, onDelete }: P
                             <h4 className="font-display font-semibold text-canopy text-sm mt-1">
                               {update.stage || "Not assessed"}
                             </h4>
-                            {update.confidence_score !== undefined && update.confidence_score !== null && (
-                              <p className="text-[10px] text-fern font-mono font-medium">
-                                AI Confidence: {(update.confidence_score * 100).toFixed(1)}%
-                              </p>
-                            )}
                             {update.rejection_reason && (
                               <p className="text-[10px] text-red-600 line-clamp-1" title={update.rejection_reason}>
                                 {update.rejection_reason}

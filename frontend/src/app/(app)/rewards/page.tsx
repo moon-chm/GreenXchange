@@ -279,21 +279,17 @@ export default function RewardsPage() {
 
             {/* How to Earn GXC Reference Card */}
             <div className="mt-6 rounded-2xl border border-sage/40 bg-white/80 backdrop-blur-sm p-6 space-y-4">
-              <h3 className="font-display text-base font-bold text-canopy flex items-center gap-2">
-                <span>🌱</span> How to Earn GXC Tokens
+              <h3 className="font-display text-base font-bold text-canopy">
+                How to Earn GXC
               </h3>
               <div className="space-y-2.5 font-sans text-xs">
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-parchment/40 border border-sage/20">
-                  <span className="text-canopy font-medium">Register New Plant Passport</span>
-                  <span className="font-bold text-fern bg-white px-2 py-0.5 rounded border border-sage/30">+10 GXC</span>
+                  <span className="text-canopy font-medium">New plant approved (one time)</span>
+                  <span className="font-bold text-fern bg-white px-2 py-0.5 rounded border border-sage/30">+50 GXC</span>
                 </div>
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-parchment/40 border border-sage/20">
-                  <span className="text-canopy font-medium">Submit Verified Growth Update</span>
+                  <span className="text-canopy font-medium">Growth photo approved (once every 24 hours)</span>
                   <span className="font-bold text-fern bg-white px-2 py-0.5 rounded border border-sage/30">+10 GXC</span>
-                </div>
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-parchment/40 border border-sage/20">
-                  <span className="text-canopy font-medium">Join Community Reforestation Drive</span>
-                  <span className="font-bold text-fern bg-white px-2 py-0.5 rounded border border-sage/30">+25 GXC</span>
                 </div>
               </div>
             </div>

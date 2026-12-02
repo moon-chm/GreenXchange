@@ -124,7 +124,7 @@ export default function PublicPlantPassport() {
     return (
       <div className="min-h-screen bg-parchment flex flex-col items-center justify-center gap-4 px-6 text-center">
         <Leaf size={40} className="text-red-500 animate-bounce" />
-        <h1 className="font-display font-bold text-2xl text-canopy">Invalid Passport</h1>
+        <h1 className="font-display font-bold text-2xl text-canopy">Plant record not found</h1>
         <p className="text-sm text-canopy/60 max-w-sm">{error || "Plant not found."}</p>
         <a href="/" className="mt-4 px-6 py-2.5 rounded-xl bg-fern hover:bg-forest text-parchment text-sm font-semibold transition-all shadow-md shadow-fern/20">
           Back to GreenXchange
@@ -148,8 +148,8 @@ export default function PublicPlantPassport() {
         {/* Certificate banner */}
         <div className="bg-forest px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2 text-parchment">
-            <ShieldCheck size={18} className="text-fern-light animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">Verified Asset Passport</span>
+            <ShieldCheck size={18} className="text-fern-light" />
+            <span className="text-xs font-bold uppercase tracking-wider">Plant Record</span>
           </div>
           <span className="font-mono text-[10px] text-parchment/60 font-semibold bg-white/10 px-2.5 py-0.5 rounded-full">
             ID: {plant.scan_id}
@@ -221,9 +221,9 @@ export default function PublicPlantPassport() {
               <Heart size={18} />
             </div>
             <div>
-              <p className="text-xs font-bold text-canopy">Planted by GreenXchange Member</p>
+              <p className="text-xs font-bold text-canopy">Registered on GreenXchange</p>
               <p className="text-[10px] text-canopy/60 leading-normal mt-0.5">
-                This asset was registered using GPS proof-of-presence and verified through computer-vision anomaly checks.
+                This plant was registered with a photo and location, and its evidence is reviewed by a GreenXchange administrator.
               </p>
             </div>
           </div>
@@ -233,7 +233,7 @@ export default function PublicPlantPassport() {
             href="/"
             className="w-full inline-flex items-center justify-center gap-2 bg-fern hover:bg-forest text-parchment text-sm font-semibold py-3 rounded-xl transition-all shadow-md shadow-fern/20 mt-2"
           >
-            Join the Green Revolution
+            Join GreenXchange
             <ArrowRight size={15} />
           </a>
         </div>

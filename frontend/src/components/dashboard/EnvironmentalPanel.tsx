@@ -63,20 +63,25 @@ interface EnvironmentalPanelProps {
   loading?: boolean;
 }
 
+const show = (v: number | string | null | undefined, digits?: number) =>
+  typeof v === "number" && Number.isFinite(v)
+    ? digits === undefined ? String(v) : v.toFixed(digits)
+    : v ? String(v) : "—";
+
 function getAqiAdvice(aqi: number): { text: string; icon: React.ReactNode } {
   if (aqi <= 50) {
     return {
-      text: "Air quality is fresh & clear! Ideal time for outdoor planting and watering.",
+      text: "Air quality is good. A fine time for planting and watering outdoors.",
       icon: <CheckCircle2 size={13} className="text-emerald-400 shrink-0" />
     };
   } else if (aqi <= 100) {
     return {
-      text: "Moderate air quality. Foliage actively filtering local ambient air.",
+      text: "Air quality is moderate. Plants help filter the air around them.",
       icon: <Sparkles size={13} className="text-amber-300 shrink-0" />
     };
   } else {
     return {
-      text: "Elevated PM2.5 detected! High-absorption species (Snake Plant, Peace Lily) recommended.",
+      text: "Air quality is poor. Consider plants such as Snake Plant or Peace Lily indoors.",
       icon: <ShieldAlert size={13} className="text-red-300 shrink-0" />
     };
   }
@@ -113,6 +118,10 @@ export default function EnvironmentalPanel({
   const progressPct = Math.min((aqi / 500) * 100, 100);
   const advice = getAqiAdvice(aqi);
   const hw = data?.hardware;
+  const co = hw?.co_ppm ?? hw?.mq7_co;
+  const methane = hw?.methane_ppm ?? hw?.co2_ppm;
+  const lpg = hw?.lpg_ppm ?? hw?.smoke_ppm;
+  const hasGas = co !== undefined || methane !== undefined || lpg !== undefined;
   const isThingSpeak = hw?.source === "thingspeak" || hw?.device_id?.includes("ThingSpeak");
 
   return (
@@ -138,10 +147,10 @@ export default function EnvironmentalPanel({
               </h2>
               <p className="text-[10px] text-parchment/60">
                 {isThingSpeak
-                  ? "ESP32 Environmental Monitoring via ThingSpeak MQTT"
+                  ? "ESP32 sensor via ThingSpeak"
                   : hw?.connected
                   ? "Hardware Sensor Stream"
-                  : "Real-time Telemetry Engine"}
+                  : "Current local conditions"}
               </p>
             </div>
           </div>
@@ -150,10 +159,10 @@ export default function EnvironmentalPanel({
             <button
               onClick={() => setShowThingSpeakModal(true)}
               className="flex items-center gap-1.5 text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 hover:border-emerald-400/50 px-2.5 py-1 rounded-lg transition-all shadow-sm group"
-              title="Click to view ThingSpeak live stream, charts & settings"
+              title="View sensor readings, charts and settings"
             >
               <Radio size={12} className="text-emerald-400 animate-pulse group-hover:scale-110 transition-transform" />
-              <span>{isThingSpeak ? "ESP32 • ThingSpeak Live" : "IoT Hardware Stream"}</span>
+              <span>{isThingSpeak ? "ESP32 • ThingSpeak" : "Sensor feed"}</span>
               <span className="text-[9px] opacity-70 font-mono bg-emerald-950/40 px-1 py-0.2 rounded border border-emerald-400/20">
                 Ch #{hw?.channel_id || getThingSpeakChannelId()}
               </span>
@@ -163,7 +172,7 @@ export default function EnvironmentalPanel({
             {stale && (
               <span className="flex items-center gap-1 text-xs font-medium bg-amber-500/20 text-amber-300 px-2 py-1 rounded-lg border border-amber-400/30">
                 <AlertTriangle size={11} />
-                {data?.simulated ? "Simulated data" : "Stale"}
+                {data?.simulated ? "Sample data" : "Not up to date"}
               </span>
             )}
           </div>
@@ -192,7 +201,7 @@ export default function EnvironmentalPanel({
                   </span>
                   <span className="text-parchment/60 text-xs mt-1">
                     {isThingSpeak
-                      ? "ESP32 ThingSpeak (Field 1)"
+                      ? "ESP32 sensor"
                       : hw?.connected
                       ? "Hardware AQI"
                       : "Air Quality Index"}
@@ -229,19 +238,16 @@ export default function EnvironmentalPanel({
               <p className="line-clamp-2">{advice.text}</p>
             </div>
 
-            {/* Hardware Sensor Breakdown Chips (Field 2 CO, Field 3 Methane, Field 4 LPG/Smoke) */}
-            <div className="grid grid-cols-3 gap-2 z-10">
+            {/* Gas sensor readings: only shown when the device reports them */}
+            {hasGas && <div className="grid grid-cols-3 gap-2 z-10">
               <div className="bg-white/10 border border-white/15 rounded-xl p-2.5 text-center">
                 <p className="text-[9px] uppercase font-medium tracking-wider text-parchment/60 flex items-center justify-center gap-1">
                   <Activity size={10} className="text-amber-400" /> MQ-7 CO
                 </p>
                 <p className="text-sm font-bold text-parchment mt-0.5">
-                  {(hw?.co_ppm ?? hw?.mq7_co ?? 0.65).toFixed(2)}{" "}
+                  {show(co, 2)}{" "}
                   <span className="text-[9px] font-normal opacity-70">ppm</span>
                 </p>
-                <span className="text-[8px] text-amber-300/80 font-mono mt-0.5 inline-block">
-                  Field 2
-                </span>
               </div>
 
               <div className="bg-white/10 border border-white/15 rounded-xl p-2.5 text-center">
@@ -249,12 +255,9 @@ export default function EnvironmentalPanel({
                   <Cpu size={10} className="text-emerald-400" /> MQ-4 CH₄
                 </p>
                 <p className="text-sm font-bold text-parchment mt-0.5">
-                  {(hw?.methane_ppm ?? hw?.co2_ppm ?? 16.32).toFixed(2)}{" "}
+                  {show(methane, 2)}{" "}
                   <span className="text-[9px] font-normal opacity-70">ppm</span>
                 </p>
-                <span className="text-[8px] text-emerald-300/80 font-mono mt-0.5 inline-block">
-                  Field 3
-                </span>
               </div>
 
               <div className="bg-white/10 border border-white/15 rounded-xl p-2.5 text-center">
@@ -262,14 +265,11 @@ export default function EnvironmentalPanel({
                   <Flame size={10} className="text-sky-400" /> MQ-2 Smoke
                 </p>
                 <p className="text-sm font-bold text-parchment mt-0.5">
-                  {(hw?.lpg_ppm ?? hw?.smoke_ppm ?? 0.70).toFixed(2)}{" "}
+                  {show(lpg, 2)}{" "}
                   <span className="text-[9px] font-normal opacity-70">ppm</span>
                 </p>
-                <span className="text-[8px] text-sky-300/80 font-mono mt-0.5 inline-block">
-                  Field 4 (LPG)
-                </span>
               </div>
-            </div>
+            </div>}
 
             {/* Environmental Telemetry Chips */}
             <div className="flex flex-wrap gap-2.5 mt-auto z-10 pt-1">
@@ -278,7 +278,7 @@ export default function EnvironmentalPanel({
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-parchment/50">PM2.5</p>
                   <p className="font-bold text-parchment">
-                    {data.pm25 ?? "8.5"}{" "}
+                    {show(data.pm25)}{" "}
                     <span className="text-[10px] font-normal text-parchment/60">µg/m³</span>
                   </p>
                 </div>
@@ -288,7 +288,7 @@ export default function EnvironmentalPanel({
                 <Thermometer size={14} className="text-parchment/60 shrink-0" />
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-parchment/50">Temperature</p>
-                  <p className="font-bold text-parchment">{data.temperature ?? "24.5"}°C</p>
+                  <p className="font-bold text-parchment">{typeof data.temperature === "number" ? `${data.temperature}°C` : "—"}</p>
                 </div>
               </div>
 
@@ -297,7 +297,7 @@ export default function EnvironmentalPanel({
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-parchment/50">Humidity</p>
                   <p className="font-bold text-parchment">
-                    {data.humidity ?? "60"}%{" "}
+                    {typeof data.humidity === "number" ? `${data.humidity}%` : "—"}{" "}
                     <span className="text-[10px] font-normal text-parchment/60">RH</span>
                   </p>
                 </div>
@@ -317,9 +317,9 @@ export default function EnvironmentalPanel({
         isOpen={showThingSpeakModal}
         onClose={() => setShowThingSpeakModal(false)}
         currentAqi={hw?.aqi ?? aqi}
-        currentCo={hw?.co_ppm ?? hw?.mq7_co ?? 0.65}
-        currentMethane={hw?.methane_ppm ?? hw?.co2_ppm ?? 16.32}
-        currentLpg={hw?.lpg_ppm ?? hw?.smoke_ppm ?? 0.70}
+        currentCo={co ?? 0}
+        currentMethane={methane ?? 0}
+        currentLpg={lpg ?? 0}
         buzzerActive={hw?.buzzer_active}
       />
     </>

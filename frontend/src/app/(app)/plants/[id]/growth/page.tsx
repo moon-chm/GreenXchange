@@ -147,19 +147,19 @@ export default function GrowthUpdatePage() {
 
           <div>
             <h2 className="font-display text-2xl font-bold text-canopy">
-              {isVerified ? "Growth Update Verified!" : successResult.status.toUpperCase() === "REJECTED" ? "Update Not Verified" : "Update Submitted for Review"}
+              {isVerified ? "Growth Update Approved" : successResult.status.toUpperCase() === "REJECTED" ? "Update Not Verified" : "Update Submitted for Review"}
             </h2>
             <p className="text-sm text-canopy/70 mt-1">
               {successResult.rejection_reason || analysis?.summary_reason || "Your update has been saved. Review the results below."}
             </p>
           </div>
 
-          {/* AI Diagnostic Summary Card */}
+          {/* AI observations */}
           <div className="w-full bg-sage/15 border border-sage/30 rounded-2xl p-4 text-left flex flex-col gap-3">
             <div className="flex items-center justify-between border-b border-sage/20 pb-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-canopy">
                 <TreePine className="w-4 h-4 text-fern" />
-                <span>Tree / Plant Detection</span>
+                <span>AI: plant detected</span>
               </div>
               <span className="text-xs font-mono font-bold text-fern">
                 {typeof analysis?.tree_confidence === "number" ? `${(analysis.tree_confidence * 100).toFixed(1)}% confidence` : "Not assessed"}
@@ -169,7 +169,7 @@ export default function GrowthUpdatePage() {
             <div className="flex items-center justify-between border-b border-sage/20 pb-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-canopy">
                 <HeartPulse className={`w-4 h-4 ${isHealthy ? "text-emerald-500" : "text-amber-500"}`} />
-                <span>Plant Health Assessment</span>
+                <span>AI: health estimate</span>
               </div>
               <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${isHealthy ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
                 {healthStatus}

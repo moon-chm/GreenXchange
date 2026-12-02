@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Check, AlertCircle, RefreshCw,
   Droplets, Sun, Bug, Wind, ChevronRight,
-  BookOpen, ArrowLeft, Sparkles, Scissors
+  BookOpen, ArrowLeft, Sparkles, Scissors, Sprout
 } from "lucide-react";
 import api from "@/lib/axios";
 
@@ -22,16 +22,16 @@ interface PlantCareAIModalProps {
 }
 
 const LANGUAGES = [
-  { code: "English", label: "English", flag: "🇬🇧" },
-  { code: "Hindi", label: "Hindi (हिंदी)", flag: "🇮🇳" },
-  { code: "Marathi", label: "Marathi (मराठी)", flag: "🚩" },
-  { code: "Spanish", label: "Spanish (Español)", flag: "🇪🇸" },
-  { code: "French", label: "French (Français)", flag: "🇫🇷" },
-  { code: "German", label: "German (Deutsch)", flag: "🇩🇪" },
-  { code: "Tamil", label: "Tamil (தமிழ்)", flag: "🇮🇳" },
-  { code: "Telugu", label: "Telugu (తెలుగు)", flag: "🇮🇳" },
-  { code: "Gujarati", label: "Gujarati (ગુજરાતી)", flag: "🇮🇳" },
-  { code: "Bengali", label: "Bengali (বাংলা)", flag: "🇮🇳" },
+  { code: "English", label: "English" },
+  { code: "Hindi", label: "Hindi (हिंदी)" },
+  { code: "Marathi", label: "Marathi (मराठी)" },
+  { code: "Spanish", label: "Spanish (Español)" },
+  { code: "French", label: "French (Français)" },
+  { code: "German", label: "German (Deutsch)" },
+  { code: "Tamil", label: "Tamil (தமிழ்)" },
+  { code: "Telugu", label: "Telugu (తెలుగు)" },
+  { code: "Gujarati", label: "Gujarati (ગુજરાતી)" },
+  { code: "Bengali", label: "Bengali (বাংলা)" },
 ];
 
 const AGE_OPTIONS = [
@@ -138,20 +138,17 @@ export default function PlantCareAIModal({
 
           {/* Modal Header */}
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-fern to-forest text-parchment flex items-center justify-center shadow-lg shadow-fern/20 text-2xl">
-              🌱
+            <div className="w-12 h-12 rounded-2xl bg-fern text-parchment flex items-center justify-center">
+              <Sprout size={24} />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="font-display text-2xl font-bold text-canopy">
-                  Sprout AI Nursery Caretaker
+                  Plant Care Assistant
                 </h2>
-                <span className="bg-amber-400/20 border border-amber-500/30 text-amber-900 font-bold text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  Plant Teacher
-                </span>
               </div>
               <p className="text-xs text-canopy/70 font-sans mt-0.5">
-                Simple, expert guidance on water quantity, sunlight, fertilizers & secret nursery tricks!
+                Simple advice on watering, sunlight and fertilizer for your plant.
               </p>
             </div>
           </div>
@@ -259,7 +256,7 @@ export default function PlantCareAIModal({
                   Select your preferred guidance language:
                 </label>
                 <p className="text-xs text-canopy/60 mb-4">
-                  Sprout AI will generate nursery caretaker guidance natively in this language!
+                  The advice will be written in the language you choose.
                 </p>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -275,7 +272,6 @@ export default function PlantCareAIModal({
                             : "border-sage/40 bg-white/80 text-canopy hover:border-fern/50"
                         }`}
                       >
-                        <span className="text-lg">{lang.flag}</span>
                         <span className="text-xs font-semibold truncate">{lang.label}</span>
                       </button>
                     );
@@ -320,7 +316,7 @@ export default function PlantCareAIModal({
                           : "border-sage/40 bg-white/80 text-canopy hover:border-fern/50"
                       }`}
                     >
-                      🌱 {opt.label}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
@@ -347,10 +343,10 @@ export default function PlantCareAIModal({
                     onChange={(e) => setSeasonCondition(e.target.value)}
                     className="w-full p-3 rounded-2xl border border-sage/40 bg-white text-xs font-semibold text-canopy outline-none"
                   >
-                    <option value="Summer">☀️ Summer (Warm & Dry)</option>
-                    <option value="Monsoon">🌧️ Monsoon / Rainy (Humid)</option>
-                    <option value="Winter">❄️ Winter (Cool & Mild)</option>
-                    <option value="Spring">🌸 Spring (Moderate)</option>
+                    <option value="Summer">Summer (Warm & Dry)</option>
+                    <option value="Monsoon">Monsoon / Rainy (Humid)</option>
+                    <option value="Winter">Winter (Cool & Mild)</option>
+                    <option value="Spring">Spring (Moderate)</option>
                   </select>
                 </div>
               </div>
@@ -379,7 +375,7 @@ export default function PlantCareAIModal({
                   ) : (
                     <Sparkles className="w-4 h-4" />
                   )}
-                  {loading ? "Asking Sprout AI..." : "Get Sprout Care Guide"}
+                  {loading ? "Preparing advice..." : "Get care advice"}
                 </button>
               </div>
             </motion.div>
@@ -389,10 +385,10 @@ export default function PlantCareAIModal({
           {step === 4 && result && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
               {/* Sprout Caretaker Greeting */}
-              <div className="p-5 rounded-2xl bg-gradient-to-r from-fern/20 via-emerald-50 to-amber-50 border border-fern/30 shadow-sm flex items-start gap-3">
-                <div className="text-3xl shrink-0">🪴</div>
+              <div className="p-5 rounded-2xl bg-sage/15 border border-sage/40 flex items-start gap-3">
+                <Sprout className="w-7 h-7 shrink-0 text-fern" />
                 <div>
-                  <h3 className="font-display text-lg font-bold text-canopy">{result.plant_name} Nursery Care Guide</h3>
+                  <h3 className="font-display text-lg font-bold text-canopy">{result.plant_name} Care Guide</h3>
                   <p className="text-xs sm:text-sm text-canopy/80 italic font-sans mt-1 leading-relaxed">
                     &ldquo;{result.caretaker_greeting}&rdquo;
                   </p>
@@ -467,9 +463,9 @@ export default function PlantCareAIModal({
               </div>
 
               {/* Nursery Secret Tip */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 to-fern/15 border border-amber-400/40 space-y-1">
-                <div className="flex items-center gap-2 text-amber-900 font-bold font-display text-sm">
-                  🌟 Nursery Caretaker Secret Trick
+              <div className="p-4 rounded-2xl bg-sage/15 border border-sage/40 space-y-1">
+                <div className="flex items-center gap-2 text-canopy font-bold font-display text-sm">
+                  Extra tip
                 </div>
                 <p className="text-xs text-canopy/90 font-sans leading-relaxed">
                   {result.nursery_secret_tip}

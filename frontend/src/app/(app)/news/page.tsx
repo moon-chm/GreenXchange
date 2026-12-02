@@ -265,12 +265,12 @@ export default function NewsPage() {
           setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         },
         () => {
-          setUserLoc({ lat: 51.5072, lng: -0.1276 }); // London fallback
+          setUserLoc({ lat: null, lng: null });
         },
         { timeout: 5000 }
       );
     } else {
-      setUserLoc({ lat: 51.5072, lng: -0.1276 });
+      setUserLoc({ lat: null, lng: null });
     }
   }, []);
 
@@ -312,7 +312,6 @@ export default function NewsPage() {
 
   // Initial + category-change load
   useEffect(() => {
-    if (userLoc.lat === null || userLoc.lng === null) return;
     setPage(1);
     setNews([]);
     fetchNews(activeCategory, 1, false);

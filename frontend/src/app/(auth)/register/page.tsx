@@ -174,7 +174,7 @@ export default function RegisterPage() {
           transition={reduced ? {} : { delay: 0.15, duration: 0.55, ease: "easeOut" }}
           className="font-display text-3xl font-semibold text-parchment leading-snug text-center max-w-xs italic"
         >
-          &ldquo;Every leaf is a promise of a greener world&rdquo;
+          Choose it. Track it. Care for it. Earn for it.
         </motion.blockquote>
 
         {/* Subtle radial highlight */}
@@ -241,7 +241,7 @@ export default function RegisterPage() {
                   Create account
                 </h1>
                 <p className="text-canopy/60 text-sm mt-1">
-                  Join GreenXchange and start making a difference
+                  Create your account to start tracking plants
                 </p>
               </motion.div>
 
