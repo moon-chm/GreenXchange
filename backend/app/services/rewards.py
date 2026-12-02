@@ -222,13 +222,15 @@ async def create_org_payment_request(
     if not org_user or not (getattr(org_user, "is_org", False) or getattr(org_user, "role", None) == "ORGANIZATION"):
         raise ValueError("Only authorized organization accounts can issue payment requests")
 
-    # Resolve target user by UUID or Email
+    # Resolve target user by UUID or Email (emails are stored in lower case)
+    user_identifier = user_identifier.strip()
+    email_key = user_identifier.lower()
     query = select(User)
     try:
         user_uuid = uuid.UUID(user_identifier)
-        query = query.filter((User.id == user_uuid) | (User.email == user_identifier))
+        query = query.filter((User.id == user_uuid) | (User.email == email_key))
     except ValueError:
-        query = query.filter(User.email == user_identifier)
+        query = query.filter(User.email == email_key)
 
     user_res = await db.execute(query)
     target_user = user_res.scalars().first()
@@ -259,14 +261,21 @@ async def create_org_payment_request(
     # is queued successfully, no exception is ever raised, and the email silently
     # never gets sent. A direct await here guarantees an actual send attempt, same
     # as the verification/password-reset emails elsewhere in this codebase.
+    # The request is already saved. If the email cannot be sent, keep the request
+    # (the citizen still sees it in the Rewards Hub) instead of failing the call,
+    # which would invite the organization to retry and create duplicates.
     from app.services.email import send_org_payment_request_email
-    await send_org_payment_request_email(
-        target_user.email,
-        target_user.name,
-        org_name,
-        float(amount_gxc),
-        service_description
-    )
+    try:
+        await send_org_payment_request_email(
+            target_user.email,
+            target_user.name,
+            org_name,
+            float(amount_gxc),
+            service_description
+        )
+    except Exception:
+        import logging
+        logging.getLogger(__name__).exception("Payment request %s saved but notification email failed", req.id)
 
     return req
 

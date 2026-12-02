@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
@@ -145,8 +146,9 @@ async def redeem_item(
         return RedeemSuccessResponse(**res)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Redemption failed: {str(e)}")
+    except Exception:
+        logging.getLogger(__name__).exception("Redemption failed")
+        raise HTTPException(status_code=500, detail="Redemption failed. Please try again.")
 
 
 @router.get("/redemptions", response_model=List[RedemptionResponse])
@@ -314,8 +316,9 @@ async def issue_org_payment_request(
         return {"success": True, "request_id": str(req.id), "status": req.status}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to issue payment request: {str(e)}")
+    except Exception:
+        logging.getLogger(__name__).exception("Failed to issue payment request")
+        raise HTTPException(status_code=500, detail="Failed to issue payment request. Please try again.")
 
 
 @router.get("/pending-org-requests", response_model=List[OrgPaymentItemResponse])
@@ -366,8 +369,9 @@ async def approve_payment_request(
         return res
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Approval failed: {str(e)}")
+    except Exception:
+        logging.getLogger(__name__).exception("Approval failed")
+        raise HTTPException(status_code=500, detail="Approval failed. Please try again.")
 
 
 @router.post("/reject-org-request")
@@ -386,8 +390,9 @@ async def reject_payment_request(
         return res
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Rejection failed: {str(e)}")
+    except Exception:
+        logging.getLogger(__name__).exception("Rejection failed")
+        raise HTTPException(status_code=500, detail="Rejection failed. Please try again.")
 
 
 @router.get("/org-issued-requests", response_model=List[OrgPaymentItemResponse])

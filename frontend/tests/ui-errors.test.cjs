@@ -15,7 +15,7 @@ function load(relative) {
   return mod.exports;
 }
 const { validatePhoto, MAX_PHOTO_BYTES } = load('src/lib/photos.ts');
-const { extractErrorMessage } = load('src/lib/utils.ts');
+const { extractErrorMessage, safeExternalUrl, escapeHtml } = load('src/lib/utils.ts');
 test('photos reject empty, oversized and unsupported files', () => {
   assert.ok(validatePhoto({ size: 0, type: 'image/jpeg' }));
   assert.ok(validatePhoto({ size: MAX_PHOTO_BYTES + 1, type: 'image/jpeg' }));
@@ -53,4 +53,16 @@ test('recommendations require explicit finite coordinates and accept equator/pri
   assert.equal(coordinates('Infinity', '0'), null);
   assert.deepEqual(coordinates('0', '0'), {lat: 0, lng: 0});
   assert.deepEqual(coordinates('-90', '-180'), {lat: -90, lng: -180});
+});
+test('only normal web links are allowed for external news links', () => {
+  assert.equal(safeExternalUrl('https://example.com/a?b=1'), 'https://example.com/a?b=1');
+  assert.equal(safeExternalUrl('javascript:alert(1)'), null);
+  assert.equal(safeExternalUrl('data:text/html,<script>1</script>'), null);
+  assert.equal(safeExternalUrl('not a url'), null);
+  assert.equal(safeExternalUrl(undefined), null);
+});
+test('user text is escaped before going into map marker HTML', () => {
+  assert.equal(escapeHtml('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.equal(escapeHtml(`"Tom" & 'Jo'`), '&quot;Tom&quot; &amp; &#39;Jo&#39;');
+  assert.equal(escapeHtml(null), '');
 });

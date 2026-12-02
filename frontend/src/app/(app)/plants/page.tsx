@@ -120,7 +120,7 @@ export default function PlantsPage() {
             My Plants
           </h1>
           <p className="text-canopy/60 text-sm sm:text-base mt-1">
-            Manage your registered environmental assets and track their points.
+            Manage your registered plants and track the points they have earned.
           </p>
         </div>
 
@@ -195,7 +195,7 @@ export default function PlantsPage() {
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             className="px-3 py-2 rounded-xl border border-sage/40 focus:border-fern bg-white/60 text-xs font-semibold text-canopy outline-none cursor-pointer"
           >
-            <option value="date">Last Updated</option>
+            <option value="date">Newest first</option>
             <option value="species">Species Name</option>
           </select>
         </div>

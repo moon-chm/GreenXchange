@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { Lock, ArrowRight, Loader2, CheckCircle2, KeyRound } from "lucide-react";
 import api from "@/lib/axios";
 import GxcLogo from "@/components/icons/GxcLogo";
+import { extractErrorMessage } from "@/lib/utils";
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
@@ -47,7 +48,7 @@ function ResetPasswordContent() {
       });
       setSuccess(true);
     } catch (err: any) {
-      setError(err?.response?.data?.detail || "Failed to reset password. The link may have expired.");
+      setError(extractErrorMessage(err, "Failed to reset password. The link may have expired."));
     } finally {
       setLoading(false);
     }

@@ -17,6 +17,7 @@ import {
   CheckCircle2
 } from "lucide-react";
 import api from "@/lib/axios";
+import { escapeHtml } from "@/lib/utils";
 
 export interface CommunityTree {
   id: string;
@@ -87,6 +88,8 @@ export default function PlantMap({ myPlants, onSelectPlant }: PlantMapProps) {
         status: p.status || "pending",
       }));
 
+  const treeSignature = activeTab + "|" + activeTrees.map((t) => `${t.id}:${t.lat}:${t.lng}:${t.status ?? ""}`).join(",");
+
   // Initialize Map
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -156,7 +159,7 @@ export default function PlantMap({ myPlants, onSelectPlant }: PlantMapProps) {
             </div>
             <!-- Owner first name tooltip label -->
             <div class="absolute -bottom-6 bg-white/95 text-canopy font-bold text-[10px] px-2 py-0.5 rounded-full border border-sage/40 shadow-xs whitespace-nowrap pointer-events-none">
-              ${tree.owner_first_name}
+              ${escapeHtml(tree.owner_first_name)}
             </div>
           </div>
         `,
@@ -184,7 +187,10 @@ export default function PlantMap({ myPlants, onSelectPlant }: PlantMapProps) {
         mapRef.current.invalidateSize();
       }
     }, 200);
-  }, [activeTrees]);
+    // The list is rebuilt on every render, so key this effect on what is actually on the map.
+    // Otherwise selecting a tree would re-fit the map and undo the user's zoom and position.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treeSignature]);
 
   return (
     <div className="relative w-full h-[620px] rounded-3xl overflow-hidden border border-sage/40 shadow-card bg-white">

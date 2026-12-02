@@ -25,7 +25,10 @@ async def update_users_me(
     db: AsyncSession = Depends(get_db)
 ):
     if payload.name is not None:
-        current_user.name = payload.name.strip()
+        clean_name = payload.name.strip()
+        if not clean_name:
+            raise HTTPException(status_code=422, detail="Name cannot be empty")
+        current_user.name = clean_name
     if payload.location_lat is not None:
         current_user.location_lat = payload.location_lat
     if payload.location_lng is not None:

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
+import { safeExternalUrl } from "@/lib/utils";
 import EmptyState from "@/components/shared/EmptyState";
 import { staggerContainer, staggerItem, fadeUp } from "@/lib/motion";
 
@@ -182,9 +183,9 @@ function NewsCard({ item, reducedMotion }: NewsCardProps) {
             {timeAgo(item.published_at)}
           </span>
 
-          {item.source_url && (
+          {safeExternalUrl(item.source_url) && (
             <a
-              href={item.source_url}
+              href={safeExternalUrl(item.source_url) ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-medium text-fern
@@ -251,6 +252,7 @@ export default function NewsPage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const fetchSeq = useRef(0);
   const [hasMore, setHasMore] = useState(true);
   const [userLoc, setUserLoc] = useState<{ lat: number | null; lng: number | null }>({
     lat: null,
@@ -277,9 +279,12 @@ export default function NewsPage() {
   // ── Fetch ────────────────────────────────────────────────────────────────
 
   const fetchNews = useCallback(
-    async (category: Category, pageNum: number, append = false) => {
+    async (category: Category, pageNum: number, append = false): Promise<boolean> => {
+      // A newer request (e.g. another category tab) makes this one's answer stale.
+      const seq = ++fetchSeq.current;
       try {
-        append ? setLoadingMore(true) : setLoading(true);
+        if (append) setLoadingMore(true);
+        else setLoading(true);
         setError(null);
 
         const params: Record<string, string | number> = {
@@ -296,15 +301,20 @@ export default function NewsPage() {
 
         const res = await api.get<NewsItem[]>("/news/feed", { params });
         const items: NewsItem[] = res.data ?? [];
+        if (seq !== fetchSeq.current) return false;
 
         setNews((prev) => (append ? [...prev, ...items] : items));
         setHasMore(items.length === PAGE_SIZE);
+        return true;
       } catch (err) {
         console.error("Failed to fetch news:", err);
-        setError("Failed to load news. Please try again.");
+        if (seq === fetchSeq.current) setError("Failed to load news. Please try again.");
+        return false;
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (seq === fetchSeq.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     [userLoc]
@@ -324,10 +334,10 @@ export default function NewsPage() {
     setActiveCategory(cat);
   };
 
-  const handleLoadMore = () => {
+  const handleLoadMore = async () => {
     const nextPage = page + 1;
-    setPage(nextPage);
-    fetchNews(activeCategory, nextPage, true);
+    // Only move to the next page once it has loaded, so a failed attempt can be retried.
+    if (await fetchNews(activeCategory, nextPage, true)) setPage(nextPage);
   };
 
   // ── Render ────────────────────────────────────────────────────────────────

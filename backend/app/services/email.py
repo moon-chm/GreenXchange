@@ -1,3 +1,4 @@
+import html as _html
 import logging
 import asyncio
 import base64
@@ -7,6 +8,16 @@ from email.utils import formatdate, make_msgid
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _esc(value) -> str:
+    """Escape user-supplied text before placing it in an HTML email."""
+    return _html.escape(str(value if value is not None else ""), quote=True)
+
+
+def _one_line(value) -> str:
+    """Remove line breaks so user text cannot add extra email headers."""
+    return " ".join(str(value if value is not None else "").split())
 
 def _get_base_template(content_html: str, preview_text: str = "", icon: str = "🌿") -> str:
     """Executive enterprise-grade HTML email layout matching GreenXchange identity."""
@@ -424,7 +435,7 @@ async def send_verification_email(to_email: str, name: str, token: str, base_url
 
     content_html = f"""
       <h2 class="email-heading">Verify your email address</h2>
-      <p>Hello {name},</p>
+      <p>Hello {_esc(name)},</p>
       <p>Thank you for registering with GreenXchange. To activate your account and start tracking your trees and earning Green Carbon (GXC) rewards, please verify your email address below:</p>
       
       <div style="text-align: center; margin: 28px 0;">
@@ -466,7 +477,7 @@ async def send_password_reset_email(to_email: str, name: str, token: str, base_u
 
     content_html = f"""
       <h2 class="email-heading">Password reset request</h2>
-      <p>Hello {name},</p>
+      <p>Hello {_esc(name)},</p>
       <p>We received a request to reset the password for your GreenXchange account. Click the button below to establish a new password:</p>
       
       <div style="text-align: center; margin: 28px 0;">
@@ -506,14 +517,14 @@ async def send_org_payment_request_email(to_email: str, citizen_name: str, org_n
 
     content_html = f"""
       <h2 class="email-heading">Service Payment Authorization Request</h2>
-      <p>Hello {citizen_name},</p>
-      <p>An authorized partner organization, <strong>{org_name}</strong>, has issued a GXC service payment request to your account wallet.</p>
+      <p>Hello {_esc(citizen_name)},</p>
+      <p>An authorized partner organization, <strong>{_esc(org_name)}</strong>, has issued a GXC service payment request to your account wallet.</p>
       
       <div class="callout">
         <p style="margin: 0 0 6px 0; font-size: 13px; color: #58705E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">💰 Requested Amount</p>
         <p style="margin: 0 0 14px 0; font-size: 26px; font-weight: 700; color: #1C3021;">{amount_gxc:.1f} <span style="font-size: 15px; font-weight: 600; color: #4A6350;">GXC</span></p>
         <p style="margin: 0 0 4px 0; font-size: 13px; color: #58705E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">📋 Service Description</p>
-        <p style="margin: 0; font-size: 14px; color: #1E3323; font-style: italic;">"{description}"</p>
+        <p style="margin: 0; font-size: 14px; color: #1E3323; font-style: italic;">"{_esc(description)}"</p>
       </div>
 
       <p>To review, approve, or reject this transaction, please open your GreenXchange Rewards Hub:</p>
@@ -545,8 +556,8 @@ To review and authorize or reject this payment, please visit your Rewards Hub:
 GreenXchange Environmental Network
 """
 
-    html = _get_base_template(content_html, preview_text=f"Payment request of {amount_gxc:.1f} GXC from {org_name}.", icon="💳")
-    return await send_email(to_email, f"Action Required: Payment request from {org_name}", html, plain_text, priority="high")
+    html = _get_base_template(content_html, preview_text=f"Payment request of {amount_gxc:.1f} GXC from {_esc(org_name)}.", icon="💳")
+    return await send_email(to_email, f"Action Required: Payment request from {_one_line(org_name)}", html, plain_text, priority="high")
 
 async def send_weekly_digest_email(to_email: str, name: str, stats: dict):
     """Dispatches Weekly Eco-Activity Summary digest email."""
@@ -557,7 +568,7 @@ async def send_weekly_digest_email(to_email: str, name: str, stats: dict):
 
     content_html = f"""
       <h2 class="email-heading">Weekly Environmental Summary</h2>
-      <p>Hello {name},</p>
+      <p>Hello {_esc(name)},</p>
       <p>Here is your weekly summary of registered plants, estimated carbon sequestration, and accumulated GXC rewards on GreenXchange:</p>
       
       <table class="stat-table">

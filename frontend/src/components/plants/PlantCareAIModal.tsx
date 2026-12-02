@@ -8,6 +8,7 @@ import {
   BookOpen, ArrowLeft, Sparkles, Scissors, Sprout
 } from "lucide-react";
 import api from "@/lib/axios";
+import { extractErrorMessage } from "@/lib/utils";
 
 interface PlantOption {
   id: string;
@@ -105,7 +106,7 @@ export default function PlantCareAIModal({
       setResult(res.data);
       setStep(4);
     } catch (err: any) {
-      setError(err?.response?.data?.detail || "Could not generate care guidance. Please try again.");
+      setError(extractErrorMessage(err, "Could not generate care guidance. Please try again."));
     } finally {
       setLoading(false);
     }

@@ -27,6 +27,7 @@ import {
 import api from "@/lib/axios";
 import { useAuth } from "@/context/AuthContext";
 import { getThingSpeakChannelId, getThingSpeakReadApiKey, saveThingSpeakConfig } from "@/lib/thingspeak";
+import { extractErrorMessage } from "@/lib/utils";
 
 interface ThingSpeakModalProps {
   isOpen: boolean;
@@ -145,7 +146,7 @@ export default function ThingSpeakModal({
     } catch (err: any) {
       setStatusMsg({
         type: "error",
-        text: err?.response?.data?.detail || "Could not sync with ThingSpeak. Please verify your Read API key.",
+        text: extractErrorMessage(err, "Could not sync with ThingSpeak. Please verify your Read API key."),
       });
     } finally {
       setSyncing(false);

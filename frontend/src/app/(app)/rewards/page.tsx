@@ -9,6 +9,7 @@ import TransactionTimeline, {
   Transaction,
 } from "@/components/rewards/TransactionTimeline";
 import PendingPaymentApprovalModal, { PendingPaymentRequest } from "@/components/rewards/PendingPaymentApprovalModal";
+import { extractErrorMessage } from "@/lib/utils";
 
 // ─── Types & Interfaces ───────────────────────────────────────────────────────
 const MAIN_TABS = ["Ledger & Activity", "Eco Marketplace"] as const;
@@ -61,10 +62,14 @@ export default function RewardsPage() {
   const [claimedVoucher, setClaimedVoucher] = useState<{ code: string; title: string } | null>(null);
   const [copiedCode, setCopiedCode]     = useState<string | null>(null);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedCode(text);
-    setTimeout(() => setCopiedCode(null), 2000);
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedCode(text);
+      setTimeout(() => setCopiedCode(null), 2000);
+    } catch {
+      setError("Could not copy automatically. Select the code and copy it manually.");
+    }
   };
 
   const [pendingOrgRequests, setPendingOrgRequests] = useState<PendingPaymentRequest[]>([]);
@@ -150,7 +155,7 @@ export default function RewardsPage() {
       fetchMarketplace();
       fetchHistory();
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Redemption failed. Please try again.";
+      const msg = extractErrorMessage(err, "Redemption failed. Please try again.");
       setError(msg);
     } finally {
       setRedeemingId(null);
@@ -272,7 +277,7 @@ export default function RewardsPage() {
               {!loadingBal && (
                 <dl className="w-full grid grid-cols-2 gap-3">
                   <StatCell label="Current Balance" value={`${balance.toLocaleString()} GXC`} />
-                  <StatCell label="Ledger Total" value={loadingHist ? "—" : `${history.length} Events`} />
+                  <StatCell label="Ledger Total" value={loadingHist ? "—" : `${history.length}${history.length >= 100 ? "+" : ""} Events`} />
                 </dl>
               )}
             </div>

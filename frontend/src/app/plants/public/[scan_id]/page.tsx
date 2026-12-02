@@ -65,6 +65,8 @@ export default function PublicPlantPassport() {
   // Load Map when plant coordinates are available
   useEffect(() => {
     if (!plant || !mapContainerRef.current || mapRef.current) return;
+    // Without a usable location there is nothing to draw (and Leaflet would throw).
+    if (!Number.isFinite(plant.locality_lat) || !Number.isFinite(plant.locality_lng)) return;
 
     const center: [number, number] = [plant.locality_lat, plant.locality_lng];
 
@@ -72,12 +74,14 @@ export default function PublicPlantPassport() {
       center,
       zoom: 12,
       zoomControl: false,
-      attributionControl: false,
     });
     mapRef.current = map;
 
     // Clean light maps matching our green design
+    // The map provider's terms require this credit to stay visible.
     L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
       maxZoom: 18,
     }).addTo(map);
 
@@ -202,7 +206,7 @@ export default function PublicPlantPassport() {
               <MapPin size={16} className="text-fern mt-0.5 shrink-0" />
               <div>
                 <p className="text-[10px] uppercase font-semibold tracking-wider text-canopy/40">General Locality</p>
-                <p className="text-xs font-bold text-canopy mt-0.5">Approx. {plant.locality_lat.toFixed(1)}°N, {plant.locality_lng.toFixed(1)}°E</p>
+                <p className="text-xs font-bold text-canopy mt-0.5">{Number.isFinite(plant.locality_lat) && Number.isFinite(plant.locality_lng) ? `Approx. ${Math.abs(plant.locality_lat).toFixed(1)}°${plant.locality_lat >= 0 ? "N" : "S"}, ${Math.abs(plant.locality_lng).toFixed(1)}°${plant.locality_lng >= 0 ? "E" : "W"}` : "Location not shared"}</p>
                 <p className="text-[10px] text-canopy/50 leading-normal mt-0.5">Coordinates are obfuscated to a 5 km buffer zone to protect owner privacy.</p>
               </div>
             </div>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Newspaper, AlertTriangle, Users, MapPin, ArrowRight, Sparkles, Wind, Lightbulb, ShieldAlert, X, ExternalLink } from "lucide-react";
 import StaleIndicator from "@/components/shared/StaleIndicator";
 import { fadeUp, staggerContainer, staggerItem } from "@/lib/motion";
+import { safeExternalUrl } from "@/lib/utils";
 
 interface NewsItem {
   id: string;
@@ -223,11 +224,11 @@ export default function NewsFeedPanel({
                 <span className="text-xs text-canopy/50">
                   Published: {formatRelativeTime(selectedArticle.published_at)}
                 </span>
-                {selectedArticle.source_url && (
+                {safeExternalUrl(selectedArticle.source_url) && (
                   <a
-                    href={selectedArticle.source_url}
+                    href={safeExternalUrl(selectedArticle.source_url) ?? undefined}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 bg-fern hover:bg-forest text-parchment text-xs font-semibold px-4 py-2 rounded-xl transition-colors shadow-sm"
                   >
                     Read Source

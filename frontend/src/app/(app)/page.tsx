@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, Sprout, Plus, Leaf, Copy, Check, User as UserIcon } from "lucide-react";
@@ -22,13 +22,19 @@ export default function Dashboard() {
   const shouldReduce = useReducedMotion();
   const [greeting, setGreeting] = useState("Welcome back");
   const [copiedId, setCopiedId] = useState(false);
+  // Remember the last position so background refreshes keep using it.
+  const coordsRef = useRef<{ lat: number; lng: number } | null>(null);
 
   const copyUserId = () => {
     const idToCopy = user?.id || user?.email || "";
     if (idToCopy) {
-      navigator.clipboard.writeText(idToCopy);
-      setCopiedId(true);
-      setTimeout(() => setCopiedId(false), 2000);
+      navigator.clipboard
+        .writeText(idToCopy)
+        .then(() => {
+          setCopiedId(true);
+          setTimeout(() => setCopiedId(false), 2000);
+        })
+        .catch(() => {});
     }
   };
 
@@ -40,7 +46,10 @@ export default function Dashboard() {
   const fetchDashboard = (lat?: number, lng?: number) => {
     let url = "/dashboard";
     if (lat !== undefined && lng !== undefined) {
-      url += `?lat=${lat}&lng=${lng}`;
+      coordsRef.current = { lat, lng };
+    }
+    if (coordsRef.current) {
+      url += `?lat=${coordsRef.current.lat}&lng=${coordsRef.current.lng}`;
     }
 
     setLoading(true);
@@ -75,8 +84,10 @@ export default function Dashboard() {
       try {
         const channelId = getThingSpeakChannelId();
         const savedKey = getThingSpeakReadApiKey();
+        // No sensor channel configured: nothing to poll.
+        if (!channelId) return;
         const tsRes = await fetch(
-          `https://api.thingspeak.com/channels/${channelId}/feeds/last.json?api_key=${savedKey}`
+          `https://api.thingspeak.com/channels/${encodeURIComponent(channelId)}/feeds/last.json?api_key=${encodeURIComponent(savedKey)}`
         );
         if (!tsRes.ok) return;
         const feed = await tsRes.json();
@@ -174,7 +185,7 @@ export default function Dashboard() {
 
     // 3. Full dashboard refresh every 30s (background data — plants, rewards, etc.)
     const fullDashboardInterval = setInterval(() => {
-      api.get("/dashboard")
+      api.get("/dashboard", coordsRef.current ? { params: coordsRef.current } : undefined)
         .then((res) => {
           setData((prev: any) => {
             if (!prev) return res.data;

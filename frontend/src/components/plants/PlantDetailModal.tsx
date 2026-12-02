@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { X, Calendar, MapPin, Coins, ExternalLink, Copy, Check, Leaf, Clock, Camera, Trash2, AlertTriangle } from "lucide-react";
 import api, { getBaseUrl } from "@/lib/axios";
 import StatusBadge from "@/components/shared/StatusBadge";
+import { extractErrorMessage } from "@/lib/utils";
 
 interface Plant {
   id: string;
@@ -99,7 +100,7 @@ export default function PlantDetailModal({ isOpen, onClose, plant, onDelete }: P
       onDelete?.(plant.id);
       onClose();
     } catch (err: any) {
-      setDeleteError(err?.response?.data?.detail || "Failed to delete plant. Please try again.");
+      setDeleteError(extractErrorMessage(err, "Failed to delete plant. Please try again."));
     } finally {
       setDeleting(false);
     }

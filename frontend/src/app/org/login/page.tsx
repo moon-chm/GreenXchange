@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Building2, Lock, ShieldAlert, ArrowRight } from "lucide-react";
 import api from "@/lib/axios";
 import GxcLogo from "@/components/icons/GxcLogo";
+import { extractErrorMessage } from "@/lib/utils";
 
 export default function OrgLoginPage() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function OrgLoginPage() {
       if (!userData.is_org && userData.role !== "ORGANIZATION" && userData.role !== "ADMIN") {
         localStorage.removeItem("access_token");
         localStorage.removeItem("org_token");
-        setError("Access Denied: Standard citizen accounts cannot access the Organization Portal. Credentials are strictly issued by the Municipal Government.");
+        setError("This is not an organization account. Please use the regular sign-in page.");
         setLoading(false);
         return;
       }
@@ -52,7 +53,7 @@ export default function OrgLoginPage() {
       localStorage.setItem("org_user", JSON.stringify(userData));
       router.push("/org/billing");
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Invalid Organization Username or Password.";
+      const msg = extractErrorMessage(err, "Invalid Organization Username or Password.");
       setError(msg);
       localStorage.removeItem("access_token");
       localStorage.removeItem("org_token");

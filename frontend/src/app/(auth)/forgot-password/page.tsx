@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Mail, ArrowLeft, Loader2, CheckCircle2, ShieldQuestion } from "lucide-react";
 import api from "@/lib/axios";
 import GxcLogo from "@/components/icons/GxcLogo";
+import { extractErrorMessage } from "@/lib/utils";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -26,7 +27,7 @@ export default function ForgotPasswordPage() {
       setMessage(res.data.message || "Password reset instructions have been sent.");
       setSubmitted(true);
     } catch (err: any) {
-      setError(err?.response?.data?.detail || "Failed to submit request. Please try again.");
+      setError(extractErrorMessage(err, "Failed to submit request. Please try again."));
     } finally {
       setLoading(false);
     }

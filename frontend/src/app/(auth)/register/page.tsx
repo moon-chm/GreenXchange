@@ -119,11 +119,11 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      await api.post("/auth/register", { name, email, password });
+      await api.post("/auth/register", { name: name.trim(), email: email.trim(), password });
       setIsRegistered(true);
     } catch (err: any) {
       if (err.response?.status === 400 || err.response?.status === 409) {
-        setError(err.response?.data?.detail || "An account with this email already exists.");
+        setError(extractErrorMessage(err, "An account with this email already exists."));
       } else {
         setError(extractErrorMessage(err, "Registration failed. Please try again."));
       }

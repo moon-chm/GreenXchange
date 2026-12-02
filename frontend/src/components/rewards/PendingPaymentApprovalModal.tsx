@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, AlertCircle, X, Check, Lock } from "lucide-react";
 import api from "@/lib/axios";
+import { extractErrorMessage } from "@/lib/utils";
 
 export interface PendingPaymentRequest {
   id: string;
@@ -39,7 +40,8 @@ export default function PendingPaymentApprovalModal({
 
   if (!isOpen || requests.length === 0) return null;
 
-  const currentReq = selectedReq || requests[0];
+  // A request that was just paid or rejected disappears from the list; fall back to the first one left.
+  const currentReq = requests.find((r) => r.id === selectedReq?.id) ?? requests[0];
 
   const handleApprove = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +66,7 @@ export default function PendingPaymentApprovalModal({
         onProcessed();
       }, 1500);
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Approval failed. Please check your password.";
+      const msg = extractErrorMessage(err, "Approval failed. Please check your password.");
       setError(msg);
     } finally {
       setSubmitting(false);
@@ -84,7 +86,7 @@ export default function PendingPaymentApprovalModal({
         onProcessed();
       }, 1200);
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Rejection failed.";
+      const msg = extractErrorMessage(err, "Rejection failed.");
       setError(msg);
     } finally {
       setSubmitting(false);

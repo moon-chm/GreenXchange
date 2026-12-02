@@ -50,21 +50,22 @@ async def fetch_environment(lat, lng):
                 hw_data = json.loads(hw_raw)
                 age = int(time.time()) - hw_data.get("timestamp", 0)
                 if age <= 600:
-                    co_val = hw_data.get("co_ppm", hw_data.get("mq7_co", 0.65))
+                    # Missing readings stay empty (None) rather than being replaced by made-up values.
+                    co_val = hw_data.get("co_ppm", hw_data.get("mq7_co"))
                     hardware_dict = {
                         "connected": age <= 180,
                         "device_id": hw_data.get("device_id", "ESP32 ThingSpeak (Ch #3499335)"),
                         "source": hw_data.get("source", "thingspeak"),
                         "channel_id": hw_data.get("channel_id", "3499335"),
                         "entry_id": hw_data.get("entry_id"),
-                        "aqi": hw_data.get("aqi", 35),
-                        "co2_ppm": hw_data.get("mq135_co2", 16.32),
-                        "methane_ppm": hw_data.get("methane_ppm", hw_data.get("mq135_co2", 16.32)),
+                        "aqi": hw_data.get("aqi"),
+                        "co2_ppm": hw_data.get("mq135_co2"),
+                        "methane_ppm": hw_data.get("methane_ppm", hw_data.get("mq135_co2")),
                         "co_ppm": co_val,
                         "mq7_co": co_val,
-                        "smoke_ppm": hw_data.get("mq2_smoke", 0.70),
-                        "lpg_ppm": hw_data.get("lpg_ppm", hw_data.get("mq2_smoke", 0.70)),
-                        "co_aqi": hw_data.get("co_aqi", hw_data.get("aqi", 35)),
+                        "smoke_ppm": hw_data.get("mq2_smoke"),
+                        "lpg_ppm": hw_data.get("lpg_ppm", hw_data.get("mq2_smoke")),
+                        "co_aqi": hw_data.get("co_aqi", hw_data.get("aqi")),
                         "smoke_aqi": hw_data.get("smoke_aqi", 0),
                         "air_quality_status": hw_data.get("air_quality_status", "GOOD"),
                         "alert_level": hw_data.get("alert_level", 140),
@@ -123,8 +124,13 @@ async def fetch_environment(lat, lng):
             "stale": bool(profile.get("stale", False)),
         }
 
-    # Override AQI if hardware telemetry is actively connected or from ThingSpeak
-    if hardware_dict and (hardware_dict.get("connected") or hardware_dict.get("source") == "thingspeak"):
+    # Use the sensor's AQI only when it is actually reporting a current reading.
+    # An offline sensor must not replace the regional AQI with a stale or placeholder value.
+    if (
+        hardware_dict
+        and hardware_dict.get("connected")
+        and isinstance(hardware_dict.get("aqi"), (int, float))
+    ):
         base_env["aqi"] = hardware_dict["aqi"]
 
     base_env["hardware"] = hardware_dict

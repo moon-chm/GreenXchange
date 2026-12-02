@@ -26,6 +26,14 @@ class UserCreate(BaseModel):
             raise ValueError("password must be at most 72 UTF-8 bytes")
         return value
 
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("name cannot be empty")
+        return value
+
 class UserResponse(BaseModel):
     id: UUID
     email: EmailStr

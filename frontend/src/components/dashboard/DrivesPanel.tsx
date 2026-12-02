@@ -119,7 +119,7 @@ export default function DrivesPanel({
                   <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                     {/* Distance */}
                     <span className="inline-flex items-center gap-1 bg-fern/15 text-fern text-xs font-medium px-2 py-0.5 rounded-full">
-                      {(drive.distance_meters / 1000).toFixed(1)} km
+                      {typeof drive.distance_meters === "number" ? `${(drive.distance_meters / 1000).toFixed(1)} km` : "Nearby"}
                     </span>
 
                     {/* Participants */}

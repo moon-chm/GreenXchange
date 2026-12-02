@@ -49,31 +49,55 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+// Pages a signed-out visitor is allowed to be on; never bounce them to /login.
+const PUBLIC_PATHS = ['/login', '/register', '/verify-email', '/reset-password', '/forgot-password', '/org', '/plants/public'];
+
+// Several requests can hit 401 together when the access token expires.
+// Share one refresh call between them instead of sending one each.
+let refreshInFlight: Promise<string> | null = null;
+
+function refreshAccessToken(): Promise<string> {
+  if (!refreshInFlight) {
+    refreshInFlight = axios
+      .post(`${getBaseUrl()}/auth/refresh`, {}, { timeout: 10000, withCredentials: true })
+      .then((res) => {
+        const token: string = res.data.access_token;
+        if (typeof window !== 'undefined') localStorage.setItem('access_token', token);
+        api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+        return token;
+      })
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
+}
+
 // Auto-refresh on 401
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const url: string = originalRequest?.url ?? '';
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Login, registration and the refresh call itself must report their own 401s.
+    const isAuthCall = url.includes('/auth/');
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
       try {
-        const rootApi = getBaseUrl();
-        const res = await axios.post(`${rootApi}/auth/refresh`, {}, { timeout: 10000, withCredentials: true });
-        const { access_token } = res.data;
-
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('access_token', access_token);
-        }
-
-        api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
-        originalRequest.headers['Authorization'] = `Bearer ${access_token}`;
+        const token = await refreshAccessToken();
+        originalRequest.headers['Authorization'] = `Bearer ${token}`;
         return api(originalRequest);
-      } catch {
-        if (typeof window !== 'undefined') {
+      } catch (refreshError: any) {
+        // Only end the session when the server says the refresh is invalid.
+        // A network error or slow server must not sign the user out.
+        const status = refreshError?.response?.status;
+        if ((status === 401 || status === 403) && typeof window !== 'undefined') {
           localStorage.removeItem('access_token');
           localStorage.removeItem('gx_user');
-          window.location.href = '/login';
+          const onPublicPage = PUBLIC_PATHS.some((p) => window.location.pathname.startsWith(p));
+          if (!onPublicPage) window.location.href = '/login';
         }
         return Promise.reject(error);
       }

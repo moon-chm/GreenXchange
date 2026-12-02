@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useReducer } from "react";
+import { useState, useEffect, useCallback, useReducer, useRef } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Users,
@@ -56,9 +56,8 @@ function joinedReducer(state: Set<string>, action: JoinAction): Set<string> {
   switch (action.type) {
     case "JOIN_OPTIMISTIC":
     case "JOIN_ROLLBACK":
-      action.type === "JOIN_OPTIMISTIC"
-        ? next.add(action.id)
-        : next.delete(action.id);
+      if (action.type === "JOIN_OPTIMISTIC") next.add(action.id);
+      else next.delete(action.id);
       return next;
     case "SET_JOINED":
       return new Set(action.ids);
@@ -114,6 +113,7 @@ function DriveCard({ drive, joined, onJoin, joining, shouldAnimate }: DriveCardP
     year: "numeric",
   });
 
+  const ended = new Date(drive.end_date).getTime() < Date.now();
   const cardVariants = shouldAnimate ? staggerItem : {};
   const hoverProps = shouldAnimate ? { whileHover: { y: -3 } } : {};
   const tapProps = shouldAnimate ? { whileTap: { scale: 0.97 } } : {};
@@ -160,7 +160,11 @@ function DriveCard({ drive, joined, onJoin, joining, shouldAnimate }: DriveCardP
           {drive.participant_count.toLocaleString()}
         </span>
 
-        {joined ? (
+        {ended && !joined ? (
+          <span className="inline-flex items-center bg-sage/20 text-canopy/60 text-sm px-4 py-2 rounded-lg font-medium cursor-default select-none">
+            Ended
+          </span>
+        ) : joined ? (
           <span className="inline-flex items-center gap-1.5 bg-fern/15 text-fern border border-fern/40 text-sm px-4 py-2 rounded-lg font-medium cursor-default select-none">
             <Check size={14} />
             Joined
@@ -203,11 +207,12 @@ function CreateDrivePanel({ onCreated, shouldAnimate, userLoc }: CreateDriveForm
   });
 
   useEffect(() => {
-    if (userLoc.lat !== null && userLoc.lng !== null) {
+    const { lat, lng } = userLoc;
+    if (lat !== null && lng !== null) {
       setForm((prev) => ({
         ...prev,
-        lat: prev.lat || userLoc.lat.toFixed(6),
-        lng: prev.lng || userLoc.lng.toFixed(6),
+        lat: prev.lat || lat.toFixed(6),
+        lng: prev.lng || lng.toFixed(6),
       }));
     }
   }, [userLoc]);
@@ -228,8 +233,23 @@ function CreateDrivePanel({ onCreated, shouldAnimate, userLoc }: CreateDriveForm
       setError("Title, start date, and end date are required.");
       return;
     }
-    if (new Date(form.end_date) < new Date(form.start_date)) {
-      setError("End date must be after start date.");
+    if (form.end_date < form.start_date) {
+      setError("End date cannot be before the start date.");
+      return;
+    }
+    if (form.title.trim().length > 100) {
+      setError("Title must be 100 characters or fewer.");
+      return;
+    }
+    const lat = parseFloat(form.lat);
+    const lng = parseFloat(form.lng);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+      setError("Enter a valid location: latitude between -90 and 90, longitude between -180 and 180.");
+      return;
+    }
+    const radius = parseInt(form.radius_meters, 10);
+    if (!Number.isFinite(radius) || radius < 100 || radius > 100000) {
+      setError("Radius must be between 100 and 100,000 metres.");
       return;
     }
     setSubmitting(true);
@@ -237,11 +257,13 @@ function CreateDrivePanel({ onCreated, shouldAnimate, userLoc }: CreateDriveForm
       await api.post("/drives", {
         title: form.title.trim(),
         description: form.description.trim(),
-        start_date: form.start_date,
-        end_date: form.end_date,
-        lat: parseFloat(form.lat) || 0,
-        lng: parseFloat(form.lng) || 0,
-        radius_meters: parseInt(form.radius_meters, 10) || 5000,
+        // Date inputs carry no time. Use the start of the first day and the end of the
+        // last day in the user's own time zone, so one-day drives are valid.
+        start_date: new Date(`${form.start_date}T00:00:00`).toISOString(),
+        end_date: new Date(`${form.end_date}T23:59:59`).toISOString(),
+        lat,
+        lng,
+        radius_meters: radius,
       });
       setForm({
         title: "",
@@ -443,6 +465,14 @@ export default function CommunityDrivesPage() {
     lng: null,
   });
   const [distanceKm, setDistanceKm] = useState(50);
+  // The slider moves continuously; only search once it has settled.
+  const [searchKm, setSearchKm] = useState(50);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const fetchSeq = useRef(0);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSearchKm(distanceKm), 300);
+    return () => window.clearTimeout(id);
+  }, [distanceKm]);
   const [sort, setSort] = useState<SortOption>("nearest");
   const [joinedIds, dispatch] = useReducer(joinedReducer, new Set<string>());
   const [joiningId, setJoiningId] = useState<string | null>(null);
@@ -466,6 +496,7 @@ export default function CommunityDrivesPage() {
 
   // ── Fetch nearby drives ──────────────────────────────────────────────────────
   const fetchDrives = useCallback(async () => {
+    const seq = ++fetchSeq.current;
     if (userLoc.lat === null || userLoc.lng === null) {
       setLoading(false);
       setFetchError("Allow location access to find nearby drives.");
@@ -474,16 +505,17 @@ export default function CommunityDrivesPage() {
     setLoading(true);
     setFetchError(null);
     try {
-      const res = await api.get<Drive[]>(
-        `/drives/nearby?lat=${userLoc.lat}&lng=${userLoc.lng}&radius=${distanceKm * 1000}`
-      );
-      setDrives(res.data);
+      const res = await api.get<Drive[]>("/drives/nearby", {
+        params: { lat: userLoc.lat, lng: userLoc.lng, radius: searchKm * 1000 },
+      });
+      // Ignore answers to searches that have since been replaced.
+      if (seq === fetchSeq.current) setDrives(res.data);
     } catch {
-      setFetchError("Could not load drives. Please try again.");
+      if (seq === fetchSeq.current) setFetchError("Could not load drives. Please try again.");
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
-  }, [userLoc, distanceKm]);
+  }, [userLoc, searchKm]);
 
   // ── Fetch joined drives ──────────────────────────────────────────────────────
   const fetchMyDrives = useCallback(async () => {
@@ -507,14 +539,25 @@ export default function CommunityDrivesPage() {
   // ── Join handler ─────────────────────────────────────────────────────────────
   const handleJoin = async (id: string) => {
     if (joiningId) return;
+    setJoinError(null);
     dispatch({ type: "JOIN_OPTIMISTIC", id });
     setJoiningId(id);
     try {
-      await api.post(`/drives/${id}/join`);
+      const res = await api.post<{ participant_count: number }>(`/drives/${id}/join`);
+      setDrives((prev) =>
+        prev.map((d) => (d.id === id ? { ...d, participant_count: res.data.participant_count } : d))
+      );
     } catch (err: any) {
-      // 409 = already joined — keep optimistic state
-      if (err.response?.status !== 409) {
+      const detail = err?.response?.data?.detail;
+      if (err?.response?.status === 409 && !(typeof detail === "string" && /ended/i.test(detail))) {
+        // Already joined: keep the joined state.
+      } else {
         dispatch({ type: "JOIN_ROLLBACK", id });
+        setJoinError(
+          err?.response?.status === 409
+            ? "This drive has already ended."
+            : extractErrorMessage(err, "Could not join this drive. Please try again.")
+        );
       }
     } finally {
       setJoiningId(null);
@@ -576,7 +619,7 @@ export default function CommunityDrivesPage() {
           <input
             type="range"
             min={1}
-            max={200}
+            max={100}
             step={1}
             value={distanceKm}
             onChange={(e) => setDistanceKm(Number(e.target.value))}
@@ -620,6 +663,12 @@ export default function CommunityDrivesPage() {
           </div>
         </div>
       </motion.div>
+
+      {joinError && (
+        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
+          {joinError}
+        </p>
+      )}
 
       {/* ── Drive cards grid ──────────────────────────────────────────────── */}
       {loading ? (

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Building2, Send, CheckCircle2, Clock, XCircle, RefreshCw, LogOut, ShieldCheck, User } from "lucide-react";
 import api from "@/lib/axios";
+import { extractErrorMessage } from "@/lib/utils";
 
 interface IssuedPaymentRequest {
   id: string;
@@ -94,7 +95,7 @@ export default function OrgBillingPage() {
       return;
     }
 
-    if (amountGxc <= 0) {
+    if (!Number.isFinite(amountGxc) || amountGxc <= 0) {
       setError("Payment amount must be greater than 0 GXC.");
       return;
     }
@@ -121,17 +122,24 @@ export default function OrgBillingPage() {
       setServiceDescription("");
       fetchIssuedRequests();
     } catch (err: any) {
-      const msg = err?.response?.data?.detail || "Failed to submit payment request.";
+      const msg = extractErrorMessage(err, "Failed to submit payment request.");
       setError(msg);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    try {
+      // End the session on the server too, so the refresh cookie cannot sign this browser back in.
+      await api.post("/auth/logout");
+    } catch {
+      // Sign out locally even if the server cannot be reached.
+    }
     localStorage.removeItem("access_token");
     localStorage.removeItem("org_token");
     localStorage.removeItem("org_user");
+    localStorage.removeItem("gx_user");
     router.push("/org/login");
   };
 

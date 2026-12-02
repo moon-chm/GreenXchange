@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle2, XCircle, Loader2, ArrowRight, RefreshCw, Mail } from "lucide-react";
 import api from "@/lib/axios";
 import GxcLogo from "@/components/icons/GxcLogo";
+import { extractErrorMessage } from "@/lib/utils";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -20,7 +21,12 @@ function VerifyEmailContent() {
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState<string | null>(null);
 
+  // A verification link works once; make sure we only use it once.
+  const attempted = useRef(false);
+
   useEffect(() => {
+    if (attempted.current) return;
+    attempted.current = true;
     if (!token) {
       setLoading(false);
       setSuccess(false);
@@ -30,12 +36,12 @@ function VerifyEmailContent() {
 
     const verify = async () => {
       try {
-        const res = await api.get(`/auth/verify-email?token=${token}`);
+        const res = await api.get("/auth/verify-email", { params: { token } });
         setSuccess(true);
         setMessage(res.data.message || "Email verified successfully!");
       } catch (err: any) {
         setSuccess(false);
-        setMessage(err?.response?.data?.detail || "Invalid or expired verification link.");
+        setMessage(extractErrorMessage(err, "Invalid or expired verification link."));
       } finally {
         setLoading(false);
       }
@@ -53,7 +59,7 @@ function VerifyEmailContent() {
       const res = await api.post("/auth/resend-verification", { email: resendEmail.trim() });
       setResendMsg(res.data.message || "Verification link sent! Check your inbox.");
     } catch (err: any) {
-      setResendMsg(err?.response?.data?.detail || "Failed to resend verification link.");
+      setResendMsg(extractErrorMessage(err, "Failed to resend verification link."));
     } finally {
       setResending(false);
     }

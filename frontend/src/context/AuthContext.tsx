@@ -72,9 +72,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const res = await api.get('/users/me');
       setUser(res.data);
-    } catch {
-      setUser(null);
-      localStorage.removeItem('access_token');
+    } catch (err: any) {
+      // Sign out only when the server rejects the session. A network error or a
+      // slow server (e.g. waking up) should keep the cached user signed in.
+      const status = err?.response?.status;
+      if (status === 401 || status === 403) {
+        setUser(null);
+        localStorage.removeItem('access_token');
+      }
     } finally {
       setLoading(false);
     }
@@ -88,16 +93,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // If token is expired, don't bother calling the backend
-    if (isTokenExpired(token)) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem(USER_CACHE_KEY);
-      setLoading(false);
-      return;
-    }
-
-    // Use cached user for instant render, then validate in background
-    const cached = getCachedUser();
+    // Use cached user for instant render, then validate in background.
+    // An expired access token is fine: the request refreshes it from the cookie.
+    const cached = isTokenExpired(token) ? null : getCachedUser();
     if (cached) {
       setUserState(cached);
       setLoading(false);

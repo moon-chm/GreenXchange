@@ -39,14 +39,14 @@ export default function ReviewsPage() {
       const response = await api.post(`/growth/review/${item.id}`, {
         decision, reason: reason.trim(), evidence_confirmed: confirmed,
       });
-      setMessage(`Decision saved. ${response.data.points_awarded} GXC; ${response.data.reward_status.replaceAll("_", " ")}.`);
+      setMessage(`Decision saved. ${response.data?.points_awarded ?? 0} GXC; ${String(response.data?.reward_status ?? "no reward").replaceAll("_", " ")}.`);
       await load();
     } catch (err) { setError(extractErrorMessage(err, "Could not save this decision. Retry safely.")); }
     finally { setBusy(false); }
   }
   if (authLoading) return <p>Loading account…</p>;
   if (user?.role !== "ADMIN") return <p>Administrator access is required to review plant evidence.</p>;
-  return <main className="max-w-4xl mx-auto space-y-5 pb-10">
+  return <div className="max-w-4xl mx-auto space-y-5 pb-10">
     <h1 className="text-3xl font-semibold text-canopy">Plant evidence reviews</h1>
     <p>Approve only when the photos establish a new, distinct plant or visible growth of the same plant. Reject duplicates, unverifiable location claims and insufficient evidence. AI observations do not establish authenticity.</p>
     {error && <p role="alert" className="text-red-700">{error}</p>}
@@ -75,5 +75,5 @@ export default function ReviewsPage() {
         <button disabled={busy || reason.trim().length < 10} onClick={() => void decide("reject")} className="border border-red-700 text-red-700 rounded-lg p-3 disabled:opacity-40">Reject evidence</button>
       </div>
     </section>}
-  </main>;
+  </div>;
 }

@@ -121,7 +121,7 @@ export default function EnvironmentalPanel({
   const co = hw?.co_ppm ?? hw?.mq7_co;
   const methane = hw?.methane_ppm ?? hw?.co2_ppm;
   const lpg = hw?.lpg_ppm ?? hw?.smoke_ppm;
-  const hasGas = co !== undefined || methane !== undefined || lpg !== undefined;
+  const hasGas = co != null || methane != null || lpg != null;
   const isThingSpeak = hw?.source === "thingspeak" || hw?.device_id?.includes("ThingSpeak");
 
   return (
