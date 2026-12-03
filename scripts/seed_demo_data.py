@@ -106,7 +106,7 @@ def main():
         existing = {p["common_name"] for p in check(c.get(f"{API}/plants/my", headers=auth), "Listing plants").json()}
         used_photo_urls = set()
         added = 0
-        for nickname, species, words, space, lat, lng, days_ago in PLANTS:
+        for nickname, species, words, space, lat, lng, days_ago in ([] if os.environ.get("GX_SKIP_PLANTS") else PLANTS):
             if nickname in existing:
                 print(f"  skip plant (already there): {nickname}")
                 continue
